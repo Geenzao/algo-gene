@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/hare.gd" id="1_hare"]
+[ext_resource type="Shader" path="res://shaders/hare_fur.gdshader" id="2_fur"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fur"]
+shader = ExtResource("2_fur")
+
+[node name="Hare" type="Node2D"]
+script = ExtResource("1_hare")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("ShaderMaterial_fur")
+offset = Vector2(0, -7)
