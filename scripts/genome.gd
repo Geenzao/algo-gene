@@ -9,6 +9,8 @@ extends RefCounted
 enum Gene { RED, GREEN, BLUE, SIZE, STILLNESS }
 
 var genes: Array[float] = []
+## Temps de survie pendant la manche (s). Il servira de fitness.
+var survival_time := 0.0
 
 
 ## Un individu tiré au hasard (pour la première génération).

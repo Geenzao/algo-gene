@@ -1,6 +1,6 @@
 extends Node2D
-## Scène principale : dessine le pré et y place la population de lièvres.
-## R : recommencer avec une nouvelle population au hasard.
+## Scène principale : dessine le pré, y place la population de lièvres et gère la chasse.
+## Clic gauche : attraper. R : recommencer avec une nouvelle population au hasard.
 
 const HareScene := preload("res://scenes/hare.tscn")
 const TURF := preload("res://assets/fellwatch/tiles_turf.png")
@@ -9,13 +9,15 @@ const TURF := preload("res://assets/fellwatch/tiles_turf.png")
 const COLOR_OUTSIDE := Color("223d30")
 const COLOR_FENCE := Color("85573a")
 
-## Distance minimale entre un lièvre et le bord du pré.
-const SPAWN_MARGIN := 64.0
-
 ## Les individus de la génération en cours.
 var population: Array[Genome] = []
+var time_left := Config.ROUND_DURATION
+var caught := 0
+var round_over := false
+var _miss_cooldown := 0.0
 
 @onready var hares: Node2D = $Hares
+@onready var hud: Hud = $Hud
 
 
 func _ready() -> void:
@@ -24,15 +26,58 @@ func _ready() -> void:
 	_spawn_hares()
 
 
+func _process(delta: float) -> void:
+	if round_over:
+		return
+	time_left = maxf(time_left - delta, 0.0)
+	_miss_cooldown = maxf(_miss_cooldown - delta, 0.0)
+	hud.update_status(time_left, caught, population.size(), _miss_cooldown > 0.0)
+	if time_left == 0.0 or caught == population.size():
+		_end_round()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		_try_catch(make_input_local(click).position)
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo and key.keycode == KEY_R:
 		get_tree().reload_current_scene()
 
 
+## Attrape le lièvre situé sous le clic. Un clic dans le vide bloque un court instant.
+func _try_catch(point: Vector2) -> void:
+	if round_over or _miss_cooldown > 0.0:
+		return
+	var target: Hare = null
+	for hare: Hare in hares.get_children():
+		# is_processing : un lièvre déjà attrapé est encore là le temps de son animation.
+		# Si deux lièvres se chevauchent, on prend celui de devant (le plus bas).
+		if hare.is_processing() and hare.contains(point):
+			if target == null or hare.position.y > target.position.y:
+				target = hare
+	if target == null:
+		_miss_cooldown = Config.MISS_COOLDOWN
+		return
+	target.genome.survival_time = Config.ROUND_DURATION - time_left
+	target.catch()
+	caught += 1
+
+
+## Fin de la manche : les lièvres encore en liberté ont survécu jusqu'au bout.
+func _end_round() -> void:
+	round_over = true
+	for hare: Hare in hares.get_children():
+		if hare.is_processing():
+			hare.genome.survival_time = Config.ROUND_DURATION
+			hare.freeze()
+	var survivors := population.size() - caught
+	hud.show_end("Fin de la manche\n%d attrapés, %d survivants\n\nR : recommencer" % [caught, survivors])
+
+
 ## Crée un lièvre par génome, à une position au hasard dans le pré.
 func _spawn_hares() -> void:
-	var area := Config.FIELD.grow(-SPAWN_MARGIN)
+	var area := Config.FIELD.grow(-Config.FIELD_MARGIN)
 	for genome in population:
 		var hare: Hare = HareScene.instantiate()
 		hare.genome = genome

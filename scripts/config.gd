@@ -21,3 +21,19 @@ const MAX_HARE_SCALE := 4.0
 ## Temps passé immobile entre deux déplacements (s).
 const MIN_STILL_TIME := 0.5
 const MAX_STILL_TIME := 6.0
+
+# --- Chasse ---
+## Durée d'une manche (s).
+const ROUND_DURATION := 10.0
+## Après un clic dans le vide, on ne peut plus attraper pendant ce temps (s) :
+## sinon il suffirait de cliquer partout sans regarder.
+const MISS_COOLDOWN := 0.6
+## Marge autour du lièvre qui compte encore comme touchée (px).
+const CLICK_MARGIN := 4.0
+
+# --- Déplacement des lièvres ---
+const HARE_SPEED := 130.0
+const MIN_RUN_DISTANCE := 60.0
+const MAX_RUN_DISTANCE := 180.0
+## Distance minimale entre un lièvre et le bord du pré (la même pour tous).
+const FIELD_MARGIN := 64.0
