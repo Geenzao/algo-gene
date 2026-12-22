@@ -55,3 +55,9 @@ const PARENT_COUNT := 6
 ## Probabilité qu'un gène mute. Le cours conseille 0,001 à 0,01, mais avec
 ## 20 individus de 5 gènes (100 gènes) il n'y aurait presque jamais de mutation.
 const MUTATION_RATE := 0.1
+
+# --- Végétation (cache une partie des lièvres) ---
+const TREE_COUNT := 5
+const BOULDER_COUNT := 4
+## Bruyères, fougères et hautes herbes.
+const PLANT_COUNT := 70

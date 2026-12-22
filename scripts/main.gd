@@ -1,6 +1,6 @@
 extends Node2D
 ## Scène principale : dessine le pré, y place la population de lièvres et gère la chasse.
-## Clic gauche : attraper. Entrée : génération suivante (si le quota est atteint). R : tout recommencer au hasard.
+## Clic gauche : attraper. Entrée : commencer, puis génération suivante (si le quota est atteint). R : tout recommencer au hasard.
 
 const HareScene := preload("res://scenes/hare.tscn")
 const TURF := preload("res://assets/fellwatch/tiles_turf.png")
@@ -12,6 +12,8 @@ const COLOR_FENCE := Color("85573a")
 
 ## Meilleur score depuis le lancement du jeu (static : gardé quand on recommence).
 static var best_score := 0
+## L'écran titre ne s'affiche qu'au premier lancement, pas quand on recommence.
+static var _skip_intro := false
 
 ## Les individus de la génération en cours.
 var population: Array[Genome] = []
@@ -23,10 +25,13 @@ var time_left := Config.ROUND_DURATION
 var caught := 0
 ## Total des lièvres attrapés depuis la première génération.
 var score := 0
+## Faux tant que l'écran titre est affiché : les lièvres courent, mais le chrono attend.
+var started := false
 var round_over := false
 var _miss_cooldown := 0.0
 
 @onready var hares: Node2D = $Hares
+@onready var vegetation: Vegetation = $Vegetation
 @onready var snowfall: Node2D = $Snowfall
 @onready var hud: Hud = $Hud
 
@@ -35,10 +40,12 @@ func _ready() -> void:
 	for i in Config.POPULATION_SIZE:
 		population.append(Genome.random())
 	_start_round()
+	started = _skip_intro
+	hud.show_intro(not started)
 
 
 func _process(delta: float) -> void:
-	if round_over:
+	if not started or round_over:
 		return
 	time_left = maxf(time_left - delta, 0.0)
 	_miss_cooldown = maxf(_miss_cooldown - delta, 0.0)
@@ -57,12 +64,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
-			if round_over and quota_reached():
+			if not started:
+				_leave_intro()
+			elif round_over and quota_reached():
 				_next_generation()
 			elif round_over:
 				get_tree().reload_current_scene()
 		KEY_R:
-			get_tree().reload_current_scene()
+			if started:
+				get_tree().reload_current_scene()
+
+
+func _leave_intro() -> void:
+	started = true
+	_skip_intro = true
+	hud.show_intro(false)
 
 
 ## Nombre de lièvres à attraper dans la génération en cours.
@@ -91,6 +107,7 @@ func _start_round() -> void:
 	round_over = false
 	hud.hide_end()
 	snowfall.visible = is_snowing(generation)
+	vegetation.set_snowing(is_snowing(generation))
 	queue_redraw()  # le sol change avec la saison
 	_spawn_hares()
 
@@ -104,7 +121,7 @@ func _next_generation() -> void:
 
 ## Attrape le lièvre situé sous le clic. Un clic dans le vide bloque un court instant.
 func _try_catch(point: Vector2) -> void:
-	if round_over or _miss_cooldown > 0.0:
+	if not started or round_over or _miss_cooldown > 0.0:
 		return
 	var target: Hare = null
 	for hare: Hare in hares.get_children():
@@ -115,9 +132,11 @@ func _try_catch(point: Vector2) -> void:
 				target = hare
 	if target == null:
 		_miss_cooldown = Config.MISS_COOLDOWN
+		add_child(Fx.missed(point))
 		return
 	target.genome.survival_time = Config.ROUND_DURATION - time_left
 	target.catch()
+	add_child(Fx.caught(target.position))
 	caught += 1
 	score += 1
 
@@ -151,10 +170,21 @@ func _spawn_hares() -> void:
 	for genome in population:
 		var hare: Hare = HareScene.instantiate()
 		hare.genome = genome
-		hare.position = Vector2(
+		hare.vegetation = vegetation
+		hare.position = _random_spot(area)
+		hares.add_child(hare)
+
+
+## Une position au hasard où le lièvre n'est pas entièrement caché.
+func _random_spot(area: Rect2) -> Vector2:
+	var spot := Vector2.ZERO
+	for attempt in 20:
+		spot = Vector2(
 			randf_range(area.position.x, area.end.x),
 			randf_range(area.position.y, area.end.y))
-		hares.add_child(hare)
+		if not vegetation.hides(spot):
+			break
+	return spot
 
 
 ## Le pré, en herbe ou enneigé : une tuile pleine, avec quelques variantes.

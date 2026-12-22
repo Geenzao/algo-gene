@@ -11,6 +11,8 @@ const FRAMES_PER_ROW := 4
 
 ## À donner avant d'ajouter le lièvre à la scène.
 var genome: Genome
+## Pour ne pas s'arrêter à un endroit entièrement caché.
+var vegetation: Vegetation
 
 var _facing := "down"
 var _running := false
@@ -76,9 +78,13 @@ func pose() -> void:
 
 ## Part vers un point au hasard autour de lui, en restant dans le pré.
 func _run() -> void:
-	var distance := randf_range(Config.MIN_RUN_DISTANCE, Config.MAX_RUN_DISTANCE)
 	var area := Config.FIELD.grow(-Config.FIELD_MARGIN)
-	_target = (position + Vector2.from_angle(randf() * TAU) * distance).clamp(area.position, area.end)
+	for attempt in 20:
+		var distance := randf_range(Config.MIN_RUN_DISTANCE, Config.MAX_RUN_DISTANCE)
+		var step := Vector2.from_angle(randf() * TAU) * distance
+		_target = (position + step).clamp(area.position, area.end)
+		if not vegetation.hides(_target):
+			break
 	_running = true
 	var direction := _target - position
 	if absf(direction.x) >= absf(direction.y):

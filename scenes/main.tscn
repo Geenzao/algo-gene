@@ -4,16 +4,23 @@
 [ext_resource type="Script" uid="uid://cqbp3h3gjqtvr" path="res://scripts/hud.gd" id="2_hud"]
 [ext_resource type="Script" uid="uid://c2tain30utxgw" path="res://scripts/evolution_view.gd" id="3_view"]
 [ext_resource type="Script" uid="uid://c4d6tmeqykf71" path="res://scripts/snowfall.gd" id="4_snow"]
+[ext_resource type="Script" uid="uid://b1tdb5iqihkye" path="res://scripts/vegetation.gd" id="5_vegetation"]
 
 [node name="Main" type="Node2D" unique_id=2004094864]
+y_sort_enabled = true
 texture_filter = 1
 script = ExtResource("1_main")
 
 [node name="Hares" type="Node2D" parent="." unique_id=530359636]
 y_sort_enabled = true
 
+[node name="Vegetation" type="Node2D" parent="." unique_id=1004290436]
+y_sort_enabled = true
+script = ExtResource("5_vegetation")
+
 [node name="Snowfall" type="Node2D" parent="." unique_id=1580782787]
 visible = false
+z_index = 1
 script = ExtResource("4_snow")
 
 [node name="Hud" type="CanvasLayer" parent="." unique_id=1588832041]
@@ -89,3 +96,55 @@ offset_right = 1216.0
 offset_bottom = 690.0
 mouse_filter = 2
 script = ExtResource("3_view")
+
+[node name="Intro" type="ColorRect" parent="Hud"]
+offset_left = 240.0
+offset_top = 150.0
+offset_right = 1040.0
+offset_bottom = 610.0
+color = Color(0.08, 0.14, 0.11, 0.93)
+
+[node name="Title" type="Label" parent="Hud/Intro"]
+layout_mode = 0
+offset_top = 24.0
+offset_right = 800.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.66, 0.84, 0.36, 1)
+theme_override_font_sizes/font_size = 46
+text = "Les lièvres camouflés"
+horizontal_alignment = 1
+
+[node name="Rules" type="Label" parent="Hud/Intro"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 112.0
+offset_right = 750.0
+offset_bottom = 340.0
+theme_override_font_sizes/font_size = 22
+text = "Clique sur les lièvres avant la fin du chrono.
+Atteins le quota pour passer à la génération suivante.
+Un clic dans le vide te bloque un court instant.
+
+Attention : les survivants se reproduisent, et leurs enfants
+leur ressemblent. Ceux que tu ne vois pas gagnent !"
+horizontal_alignment = 1
+
+[node name="Keys" type="Label" parent="Hud/Intro"]
+layout_mode = 0
+offset_top = 352.0
+offset_right = 800.0
+offset_bottom = 392.0
+theme_override_colors/font_color = Color(0.66, 0.84, 0.36, 1)
+theme_override_font_sizes/font_size = 26
+text = "Entrée : commencer       R : recommencer"
+horizontal_alignment = 1
+
+[node name="Credits" type="Label" parent="Hud/Intro"]
+layout_mode = 0
+offset_top = 418.0
+offset_right = 800.0
+offset_bottom = 446.0
+theme_override_colors/font_color = Color(0.6, 0.66, 0.57, 1)
+theme_override_font_sizes/font_size = 16
+text = "Graphismes : Whitecoat Pixels, Fellwatch"
+horizontal_alignment = 1

@@ -15,7 +15,12 @@ const ALERT_TIME := 3.0
 @onready var score_label: Label = $Score
 @onready var end_panel: Control = $End
 @onready var end_label: Label = $End/Message
+@onready var intro_panel: Control = $Intro
 @onready var evolution_view: EvolutionView = $Evolution
+
+
+func show_intro(shown: bool) -> void:
+	intro_panel.visible = shown
 
 
 func update_status(time_left: float, caught: int, quota: int, missed: bool) -> void:
