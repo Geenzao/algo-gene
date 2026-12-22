@@ -1,6 +1,6 @@
 extends Node2D
 ## Scène principale : dessine le pré, y place la population de lièvres et gère la chasse.
-## Clic gauche : attraper. R : recommencer avec une nouvelle population au hasard.
+## Clic gauche : attraper. Entrée : génération suivante. R : tout recommencer au hasard.
 
 const HareScene := preload("res://scenes/hare.tscn")
 const TURF := preload("res://assets/fellwatch/tiles_turf.png")
@@ -11,6 +11,7 @@ const COLOR_FENCE := Color("85573a")
 
 ## Les individus de la génération en cours.
 var population: Array[Genome] = []
+var generation := 1
 var time_left := Config.ROUND_DURATION
 var caught := 0
 var round_over := false
@@ -23,7 +24,7 @@ var _miss_cooldown := 0.0
 func _ready() -> void:
 	for i in Config.POPULATION_SIZE:
 		population.append(Genome.random())
-	_spawn_hares()
+	_start_round()
 
 
 func _process(delta: float) -> void:
@@ -31,7 +32,7 @@ func _process(delta: float) -> void:
 		return
 	time_left = maxf(time_left - delta, 0.0)
 	_miss_cooldown = maxf(_miss_cooldown - delta, 0.0)
-	hud.update_status(time_left, caught, population.size(), _miss_cooldown > 0.0)
+	hud.update_status(generation, time_left, caught, population.size(), _miss_cooldown > 0.0)
 	if time_left == 0.0 or caught == population.size():
 		_end_round()
 
@@ -41,8 +42,33 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		_try_catch(make_input_local(click).position)
 	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.keycode == KEY_R:
-		get_tree().reload_current_scene()
+	if key == null or not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_ENTER, KEY_KP_ENTER:
+			if round_over:
+				_next_generation()
+		KEY_R:
+			get_tree().reload_current_scene()
+
+
+## Remet la manche à zéro et place la population actuelle dans le pré.
+func _start_round() -> void:
+	for hare in hares.get_children():
+		hare.queue_free()
+	time_left = Config.ROUND_DURATION
+	caught = 0
+	_miss_cooldown = 0.0
+	round_over = false
+	hud.hide_end()
+	_spawn_hares()
+
+
+## Les survivants se reproduisent : leurs enfants forment la population suivante.
+func _next_generation() -> void:
+	population = Evolution.next_generation(population)
+	generation += 1
+	_start_round()
 
 
 ## Attrape le lièvre situé sous le clic. Un clic dans le vide bloque un court instant.
@@ -72,7 +98,7 @@ func _end_round() -> void:
 			hare.genome.survival_time = Config.ROUND_DURATION
 			hare.freeze()
 	var survivors := population.size() - caught
-	hud.show_end("Fin de la manche\n%d attrapés, %d survivants\n\nR : recommencer" % [caught, survivors])
+	hud.show_end("Fin de la génération %d\n%d attrapés, %d survivants\n\nEntrée : continuer    R : recommencer" % [generation, caught, survivors])
 
 
 ## Crée un lièvre par génome, à une position au hasard dans le pré.

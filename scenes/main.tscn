@@ -20,6 +20,13 @@ offset_right = 432.0
 offset_bottom = 52.0
 theme_override_font_sizes/font_size = 26
 
+[node name="Generation" type="Label" parent="Hud" unique_id=953881137]
+offset_left = 780.0
+offset_top = 12.0
+offset_right = 1040.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 26
+
 [node name="Time" type="Label" parent="Hud" unique_id=363291551]
 offset_left = 540.0
 offset_top = 8.0

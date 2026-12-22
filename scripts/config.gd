@@ -37,3 +37,12 @@ const MIN_RUN_DISTANCE := 60.0
 const MAX_RUN_DISTANCE := 180.0
 ## Distance minimale entre un lièvre et le bord du pré (la même pour tous).
 const FIELD_MARGIN := 64.0
+
+# --- Algorithme génétique ---
+## Nombre d'individus sélectionnés pour se reproduire.
+const PARENT_COUNT := 6
+## Probabilité qu'un gène mute. Le cours conseille 0,001 à 0,01, mais avec
+## 20 individus de 5 gènes (100 gènes) il n'y aurait presque jamais de mutation.
+const MUTATION_RATE := 0.1
+## Écart typique d'une mutation (les gènes vont de 0 à 1).
+const MUTATION_STRENGTH := 0.15
