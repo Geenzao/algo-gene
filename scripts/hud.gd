@@ -15,6 +15,7 @@ const ALERT_TIME := 3.0
 @onready var score_label: Label = $Score
 @onready var end_panel: Control = $End
 @onready var end_label: Label = $End/Message
+@onready var evolution_view: EvolutionView = $Evolution
 
 
 func update_status(time_left: float, caught: int, quota: int, missed: bool) -> void:
@@ -30,11 +31,16 @@ func update_progress(generation: int, score: int) -> void:
 	score_label.text = "Score : %d" % score
 
 
-func show_end(won: bool, message: String) -> void:
+func show_defeat(message: String) -> void:
 	end_label.text = message
-	end_label.modulate = COLOR_SUCCESS if won else COLOR_ALERT
+	end_label.modulate = COLOR_ALERT
 	end_panel.show()
+
+
+func show_evolution(title: String, prompt: String, parents: Array[Genome], children: Array[Genome], history: History) -> void:
+	evolution_view.open(title, prompt, parents, children, history)
 
 
 func hide_end() -> void:
 	end_panel.hide()
+	evolution_view.hide()

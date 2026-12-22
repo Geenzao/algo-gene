@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dccn5qo6400d4" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" uid="uid://cqbp3h3gjqtvr" path="res://scripts/hud.gd" id="2_hud"]
+[ext_resource type="Script" uid="uid://c2tain30utxgw" path="res://scripts/evolution_view.gd" id="3_view"]
+[ext_resource type="Script" uid="uid://c4d6tmeqykf71" path="res://scripts/snowfall.gd" id="4_snow"]
 
 [node name="Main" type="Node2D" unique_id=2004094864]
 texture_filter = 1
@@ -9,6 +11,10 @@ script = ExtResource("1_main")
 
 [node name="Hares" type="Node2D" parent="." unique_id=530359636]
 y_sort_enabled = true
+
+[node name="Snowfall" type="Node2D" parent="." unique_id=1580782787]
+visible = false
+script = ExtResource("4_snow")
 
 [node name="Hud" type="CanvasLayer" parent="." unique_id=1588832041]
 script = ExtResource("2_hud")
@@ -71,3 +77,15 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Evolution" type="Control" parent="Hud" unique_id=1441360343]
+visible = false
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 0
+offset_left = 64.0
+offset_top = 78.0
+offset_right = 1216.0
+offset_bottom = 690.0
+mouse_filter = 2
+script = ExtResource("3_view")

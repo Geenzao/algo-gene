@@ -67,6 +67,13 @@ func freeze() -> void:
 	sprite.play("idle_" + _facing)
 
 
+## Portrait pour l'écran d'évolution : immobile, toujours de profil vers la droite.
+func pose() -> void:
+	_facing = "side"
+	sprite.flip_h = false
+	freeze()
+
+
 ## Part vers un point au hasard autour de lui, en restant dans le pré.
 func _run() -> void:
 	var distance := randf_range(Config.MIN_RUN_DISTANCE, Config.MAX_RUN_DISTANCE)

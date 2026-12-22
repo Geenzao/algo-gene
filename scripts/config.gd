@@ -10,6 +10,12 @@ const TILE_SCALE := 2.0
 # --- Terrain ---
 ## Le pré, aligné sur une grille de 32 px. La bande du haut est gardée pour le HUD.
 const FIELD := Rect2(32, 64, 1216, 640)
+## Couleurs dominantes de l'herbe et de la neige. Servent à mesurer le camouflage pour la courbe :
+## l'algorithme génétique, lui, ne les connaît pas.
+const GRASS_COLOR := Color("58893c")
+const SNOW_COLOR := Color("dbe1e3")
+## Le pré alterne entre herbe et neige toutes les SEASON_LENGTH générations.
+const SEASON_LENGTH := 6
 
 # --- Population ---
 const POPULATION_SIZE := 20
@@ -49,5 +55,3 @@ const PARENT_COUNT := 6
 ## Probabilité qu'un gène mute. Le cours conseille 0,001 à 0,01, mais avec
 ## 20 individus de 5 gènes (100 gènes) il n'y aurait presque jamais de mutation.
 const MUTATION_RATE := 0.1
-## Écart typique d'une mutation (les gènes vont de 0 à 1).
-const MUTATION_STRENGTH := 0.15

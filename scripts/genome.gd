@@ -12,6 +12,14 @@ var genes: Array[float] = []
 ## Temps de survie pendant la manche (s). Il servira de fitness.
 var survival_time := 0.0
 
+# Pour l'affichage seulement (vides à la première génération).
+## Les deux parents.
+var parents: Array[Genome] = []
+## Pour chaque gène : 0 s'il vient du premier parent, 1 s'il vient du second.
+var origins: Array[int] = []
+## Pour chaque gène : a-t-il muté ?
+var mutated: Array[bool] = []
+
 
 ## Un individu tiré au hasard (pour la première génération).
 static func random() -> Genome:
