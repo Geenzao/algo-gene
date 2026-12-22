@@ -1,6 +1,6 @@
 extends Node2D
 ## Scène principale : dessine le pré, y place la population de lièvres et gère la chasse.
-## Clic gauche : attraper. Entrée : génération suivante. R : tout recommencer au hasard.
+## Clic gauche : attraper. Entrée : génération suivante (si le quota est atteint). R : tout recommencer au hasard.
 
 const HareScene := preload("res://scenes/hare.tscn")
 const TURF := preload("res://assets/fellwatch/tiles_turf.png")
@@ -9,11 +9,16 @@ const TURF := preload("res://assets/fellwatch/tiles_turf.png")
 const COLOR_OUTSIDE := Color("223d30")
 const COLOR_FENCE := Color("85573a")
 
+## Meilleur score depuis le lancement du jeu (static : gardé quand on recommence).
+static var best_score := 0
+
 ## Les individus de la génération en cours.
 var population: Array[Genome] = []
 var generation := 1
 var time_left := Config.ROUND_DURATION
 var caught := 0
+## Total des lièvres attrapés depuis la première génération.
+var score := 0
 var round_over := false
 var _miss_cooldown := 0.0
 
@@ -32,7 +37,8 @@ func _process(delta: float) -> void:
 		return
 	time_left = maxf(time_left - delta, 0.0)
 	_miss_cooldown = maxf(_miss_cooldown - delta, 0.0)
-	hud.update_status(generation, time_left, caught, population.size(), _miss_cooldown > 0.0)
+	hud.update_status(time_left, caught, quota(), _miss_cooldown > 0.0)
+	hud.update_progress(generation, score)
 	if time_left == 0.0 or caught == population.size():
 		_end_round()
 
@@ -46,10 +52,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
-			if round_over:
+			if round_over and quota_reached():
 				_next_generation()
+			elif round_over:
+				get_tree().reload_current_scene()
 		KEY_R:
 			get_tree().reload_current_scene()
+
+
+## Nombre de lièvres à attraper dans la génération en cours.
+func quota() -> int:
+	@warning_ignore("integer_division")  # l'arrondi vers le bas est voulu
+	return mini(Config.QUOTA_START + (generation - 1) / Config.QUOTA_STEP, Config.QUOTA_MAX)
+
+
+func quota_reached() -> bool:
+	return caught >= quota()
 
 
 ## Remet la manche à zéro et place la population actuelle dans le pré.
@@ -88,6 +106,7 @@ func _try_catch(point: Vector2) -> void:
 	target.genome.survival_time = Config.ROUND_DURATION - time_left
 	target.catch()
 	caught += 1
+	score += 1
 
 
 ## Fin de la manche : les lièvres encore en liberté ont survécu jusqu'au bout.
@@ -97,8 +116,13 @@ func _end_round() -> void:
 		if hare.is_processing():
 			hare.genome.survival_time = Config.ROUND_DURATION
 			hare.freeze()
-	var survivors := population.size() - caught
-	hud.show_end("Fin de la génération %d\n%d attrapés, %d survivants\n\nEntrée : continuer    R : recommencer" % [generation, caught, survivors])
+	if quota_reached():
+		var survivors := population.size() - caught
+		hud.show_end(true, "Génération %d : quota atteint !\n%d attrapés, %d survivants\n\nEntrée : génération suivante" % [generation, caught, survivors])
+	else:
+		var record := "Nouveau record !" if score > best_score else "Record : %d" % best_score
+		best_score = maxi(best_score, score)
+		hud.show_end(false, "Perdu à la génération %d : %d / %d attrapés\nScore : %d\n%s\n\nEntrée : rejouer" % [generation, caught, quota(), score, record])
 
 
 ## Crée un lièvre par génome, à une position au hasard dans le pré.

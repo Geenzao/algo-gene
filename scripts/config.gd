@@ -28,6 +28,11 @@ const ROUND_DURATION := 10.0
 ## Après un clic dans le vide, on ne peut plus attraper pendant ce temps (s) :
 ## sinon il suffirait de cliquer partout sans regarder.
 const MISS_COOLDOWN := 0.6
+## Quota : nombre de lièvres à attraper pour passer à la génération suivante.
+const QUOTA_START := 5
+## Le quota augmente de 1 toutes les QUOTA_STEP générations, jusqu'à QUOTA_MAX.
+const QUOTA_STEP := 2
+const QUOTA_MAX := 15
 ## Marge autour du lièvre qui compte encore comme touchée (px).
 const CLICK_MARGIN := 4.0
 
